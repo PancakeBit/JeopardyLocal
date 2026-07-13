@@ -198,7 +198,14 @@
         </p>
       </main>
     {:else}
-      <WaitingView {s} team={myTeam} />
+      <WaitingView
+        {s}
+        team={myTeam}
+        {me}
+        {myTeamId}
+        onJoin={(teamId) => room.emitAck('player:team:join', { teamId })}
+        onCreate={(name) => room.emitAck('player:team:create', { name })}
+      />
     {/if}
   </div>
 

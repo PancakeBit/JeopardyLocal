@@ -76,6 +76,15 @@
     teamName = '';
     addingTeam = false;
   }
+
+  // Lock/unlock the selected contestant to their current team. Players pick
+  // and switch teams themselves in the lobby; a lock pins them where they are.
+  const selectedEntry = $derived(selected ? s.contestants[selected] : null);
+  const lockable = $derived(!!(selectedEntry && selectedEntry.teamId !== null));
+  function toggleLock() {
+    if (!selected || !selectedEntry) return;
+    emit('host:contestant:lock', { socketId: selected, locked: !selectedEntry.locked });
+  }
 </script>
 
 <div class="lobby">
@@ -164,6 +173,14 @@
                 onclick={() => (selected = selected === sid ? null : sid)}
                 aria-pressed={selected === sid}
               >
+                {#if c.locked}
+                  <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                    <path
+                      d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z"
+                    />
+                  </svg>
+                  <span class="sr-only">locked by host</span>
+                {/if}
                 {c.name}{c.connected ? '' : ' (offline)'}
               </button>
             {/each}
@@ -218,6 +235,11 @@
       </form>
     {:else}
       <button type="button" class="btn" onclick={() => (addingTeam = true)}>+ Team</button>
+    {/if}
+    {#if lockable}
+      <button type="button" class="btn" onclick={toggleLock}>
+        {selectedEntry.locked ? `Unlock ${selectedEntry.name}` : `Lock ${selectedEntry.name}`}
+      </button>
     {/if}
     <button
       type="button"
@@ -344,6 +366,9 @@
     align-content: flex-start;
   }
   .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 10px 18px;
     background: var(--color-stage-700);
     border: var(--border-chunk);
@@ -353,6 +378,12 @@
     font-weight: 700;
     cursor: pointer;
     min-height: 48px;
+  }
+  .chip .padlock {
+    width: 16px;
+    height: 16px;
+    color: var(--color-gold-400);
+    flex: none;
   }
   .chip.selected {
     border-color: var(--color-gold-400);

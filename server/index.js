@@ -116,6 +116,7 @@ io.on('connection', (socket) => {
   socket.on('host:lobby:start', hostAction((game, p) => game.startLobby(p && p.answerSeconds)));
   socket.on('host:team:create', hostAction((game, p) => game.createTeam(p && p.name)));
   socket.on('host:assign', hostAction((game, p) => game.assign(p.socketId, p.teamId)));
+  socket.on('host:contestant:lock', hostAction((game, p) => game.setContestantLock(p.socketId, p.locked)));
   socket.on('host:game:start', hostAction((game) => game.startGame()));
   socket.on('host:intro:done', hostAction((game) => game.beginPlay()));
   socket.on('host:clue:select', hostAction((game, p) => game.selectClue(p.catIdx, p.clueIdx)));
@@ -148,6 +149,24 @@ io.on('connection', (socket) => {
       if (typeof ack === 'function') ack({ ok: false, error: err.message });
     }
   });
+
+  // Wraps contestant lobby actions: same ack/broadcast contract as hostAction.
+  function playerAction(fn) {
+    return (payload, ack) => {
+      const game = rooms.get(socket.data.code);
+      try {
+        if (!game || !game.contestants[socket.id]) throw new Error('Not in a room');
+        fn(game, payload);
+        if (typeof ack === 'function') ack({ ok: true });
+        broadcast(game);
+      } catch (err) {
+        if (typeof ack === 'function') ack({ ok: false, error: err.message });
+      }
+    };
+  }
+
+  socket.on('player:team:create', playerAction((g, p) => g.playerCreateTeam(socket.id, p && p.name)));
+  socket.on('player:team:join', playerAction((g, p) => g.playerJoinTeam(socket.id, p && p.teamId)));
 
   socket.on('player:buzz', () => {
     const game = rooms.get(socket.data.code);

@@ -102,7 +102,7 @@ class Game {
     while (Object.values(this.contestants).some((c) => c.name === finalName)) {
       finalName = `${name} (${n++})`;
     }
-    this.contestants[socketId] = { name: finalName, teamId: null, connected: true };
+    this.contestants[socketId] = { name: finalName, teamId: null, connected: true, locked: false };
     this.touch();
   }
 
@@ -110,6 +110,9 @@ class Game {
     if (this.state !== 'lobby') throw new Error('Teams can only be created in the lobby');
     const name = String(rawName || '').trim().slice(0, 30);
     if (!name) throw new Error('Team name required');
+    if (Object.values(this.teams).some((t) => t.name.toLowerCase() === name.toLowerCase())) {
+      throw new Error('Team name taken');
+    }
     const id = `t${this.nextTeamId++}`;
     this.teams[id] = { name, score: 0, formatWarned: false };
     this.touch();
@@ -122,6 +125,39 @@ class Game {
     if (!c) throw new Error('No such contestant');
     if (teamId !== null && !this.teams[teamId]) throw new Error('No such team');
     c.teamId = teamId;
+    this.touch();
+  }
+
+  // --- Contestant team self-serve (lobby only; host lock overrides) ---
+
+  playerCreateTeam(socketId, rawName) {
+    if (this.state !== 'lobby') throw new Error('Teams can only change in the lobby');
+    const c = this.contestants[socketId];
+    if (!c) throw new Error('Not in this room');
+    if (c.locked) throw new Error('The host has locked your team');
+    const id = this.createTeam(rawName); // validates state, name, duplicates
+    c.teamId = id;
+    this.touch();
+    return id;
+  }
+
+  playerJoinTeam(socketId, teamId) {
+    if (this.state !== 'lobby') throw new Error('Teams can only change in the lobby');
+    const c = this.contestants[socketId];
+    if (!c) throw new Error('Not in this room');
+    if (c.locked) throw new Error('The host has locked your team');
+    if (!this.teams[teamId]) throw new Error('No such team');
+    c.teamId = teamId;
+    this.touch();
+  }
+
+  // Host pins a contestant to their current team; player:team:* calls are
+  // rejected while locked. host:assign still works on locked contestants.
+  setContestantLock(socketId, locked) {
+    if (this.state !== 'lobby') throw new Error('Locking only applies in the lobby');
+    const c = this.contestants[socketId];
+    if (!c) throw new Error('No such contestant');
+    c.locked = !!locked;
     this.touch();
   }
 

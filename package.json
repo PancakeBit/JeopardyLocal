@@ -5,7 +5,7 @@
   "description": "Locally hosted Jeopardy game for LAN play",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/smoke.js",
+    "test": "node test/smoke.js && node test/team-flow.js",
     "build": "vite build",
     "dev": "vite",
     "test:unit": "vitest run"
