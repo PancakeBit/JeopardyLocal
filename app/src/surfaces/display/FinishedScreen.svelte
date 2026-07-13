@@ -86,11 +86,12 @@
     {/each}
   </div>
 
-  <button type="button" class="btn btn-primary new-game" onclick={newGame}>New game</button>
+  <button type="button" class="btn btn-ghost new-game" onclick={newGame}>New game</button>
 </div>
 
 <style>
   .finished {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -99,8 +100,21 @@
     justify-content: center;
     gap: clamp(12px, 3vh, 32px);
     padding: 24px;
-    overflow-y: auto;
-    background: var(--color-stage-950);
+    overflow: hidden;
+  }
+  /* Scenery: a hard-edged stage floor band under the podium. */
+  .finished::before {
+    content: '';
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: 8%;
+    height: clamp(90px, 22vh, 220px);
+    background: var(--color-stage-800);
+    border-top: var(--border-chunk);
+    border-bottom: var(--border-chunk);
+    transform: rotate(var(--tilt-1));
+    z-index: -1;
   }
   .eyebrow {
     margin: 0;
@@ -117,15 +131,18 @@
     align-items: center;
     gap: 4px;
   }
+  /* The payoff IS money: full gold, full clamp. */
   .winner-name {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 400;
-    color: var(--color-ink-100);
-    font-size: clamp(3rem, 9vw, 8rem);
-    line-height: 1.15;
+    color: var(--color-gold-400);
+    font-size: clamp(3.5rem, 12vw, 10rem);
+    line-height: 1.1;
     text-align: center;
-    text-shadow: 6px 6px 0 var(--color-board-500);
+    text-shadow:
+      4px 4px 0 var(--color-gold-600),
+      9px 9px 0 var(--color-board-500);
     animation: slam 500ms var(--ease-pop) backwards;
     animation-delay: calc(var(--i, 0) * 120ms + 100ms);
   }
@@ -183,18 +200,20 @@
   }
   .team {
     font-weight: 700;
-    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+    font-size: clamp(1.4rem, 2.8vw, 2.4rem);
   }
   .score {
-    font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+    font-size: clamp(1.8rem, 3.6vw, 3.2rem);
   }
   .score.negative {
     color: var(--color-wrong);
     text-shadow: none;
   }
 
+  /* Utility, not part of the show: quiet, bottom edge. */
   .new-game {
-    margin-top: clamp(4px, 2vh, 16px);
+    margin-top: clamp(12px, 4vh, 40px);
+    opacity: 0.75;
   }
 
   @media (prefers-reduced-motion: reduce) {

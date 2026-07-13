@@ -128,6 +128,14 @@
     overflow-wrap: anywhere;
     max-width: 100%;
   }
+  /* Compact boards (phone map, controller): never shatter words — one line,
+     ellipsis. It's a silhouette, not reading material. */
+  .compact .cat-text {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+  }
 
   .live {
     background: var(--color-board-500);

@@ -111,6 +111,22 @@
 </script>
 
 <div class="display">
+  <!-- Stage lighting: a lit cyclorama behind everything. Sparks come out for
+       the crowd moments (lobby, winner); the wash is always on. -->
+  <div class="backdrop" aria-hidden="true">
+    {#if screen === 'lobby' || screen === 'finished'}
+      <svg class="sparks" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">
+        {#each [[12, 14, 1.6], [38, 70, 1.1], [64, 22, 0.8], [90, 78, 1.4], [112, 12, 1.0], [128, 52, 1.7], [148, 30, 0.9], [22, 44, 0.7]] as [x, y, r]}
+          <path
+            transform="translate({x} {y}) scale({r})"
+            d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z"
+            fill="currentColor"
+          />
+        {/each}
+      </svg>
+    {/if}
+  </div>
+
   {#if !chromeHidden}
     <header class="topbar" transition:fade={{ duration: 120 }}>
       <Logo />
@@ -151,10 +167,37 @@
 
 <style>
   .display {
+    position: relative;
     height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+  }
+  /* Key light: stage-900 wash falling to stage-950 at the edges — the set is
+     lit, not a void. Sits behind every screen; the clue overlay covers it. */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 90% at 50% 12%,
+      var(--color-stage-900) 0%,
+      var(--color-stage-950) 68%
+    );
+  }
+  .backdrop .sparks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--color-gold-400);
+    opacity: 0.08;
+  }
+  .topbar,
+  .stage {
+    position: relative;
+    z-index: 1;
   }
   .topbar {
     flex: none;

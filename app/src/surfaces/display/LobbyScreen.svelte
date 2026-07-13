@@ -88,18 +88,14 @@
 </script>
 
 <div class="lobby">
-  <!-- Hero: the join lockup, readable from across the room -->
-  <div class="hero">
+  <!-- Hero: one fused join lockup — code, QR, URL. Nothing else competes. -->
+  <div class="hero slab">
     <div class="join-lockup">
+      <p class="join-eyebrow">JOIN THE GAME</p>
       <CodeSlab code={s.code} big />
       <p class="join-url">
         <a class="share-link" href={shareUrl} target="_blank" rel="noopener">{shareUrl}</a>
         <CopyButton text={shareUrl} />
-      </p>
-      <p class="ctl-row">
-        Host controller (open on your phone — this screen faces the crowd):
-        <a class="ctl-link" href={controlUrl} target="_blank" rel="noopener">{controlUrl}</a>
-        <CopyButton text={controlUrl} />
       </p>
     </div>
     {#if qrPromise}
@@ -254,6 +250,13 @@
       <span class="error" role="alert">{error}</span>
     {/if}
   </div>
+
+  <!-- Host plumbing: off the show, corner footnote (this screen faces the crowd) -->
+  <p class="ctl-footnote">
+    Controller:
+    <a class="ctl-link" href={controlUrl} target="_blank" rel="noopener">{controlUrl}</a>
+    <CopyButton text={controlUrl} />
+  </p>
 </div>
 
 <style>
@@ -268,12 +271,21 @@
   }
 
   .hero {
+    align-self: center;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 48px;
+    gap: clamp(24px, 5vw, 64px);
     flex-wrap: wrap;
-    padding: 16px 0 8px;
+    padding: clamp(16px, 3vh, 32px) clamp(24px, 4vw, 56px);
+    background: var(--color-stage-900);
+  }
+  .join-eyebrow {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+    letter-spacing: 0.14em;
+    color: var(--color-ink-300);
   }
   .join-lockup {
     display: flex;
@@ -295,16 +307,15 @@
     font-size: clamp(1.5rem, 2.6vw, 2.2rem);
     font-weight: 700;
   }
-  /* Host-only info: visually quieter row */
-  .ctl-row {
+  /* Host-only plumbing: corner footnote, off the show. */
+  .ctl-footnote {
     margin: 0;
+    align-self: flex-end;
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
+    gap: 8px;
     color: var(--color-ink-300);
-    font-size: 0.95rem;
+    font-size: 0.85rem;
   }
   .ctl-link {
     color: var(--color-ink-300);
@@ -382,13 +393,14 @@
   .chip .padlock {
     width: 16px;
     height: 16px;
-    color: var(--color-gold-400);
+    color: var(--color-ink-300);
     flex: none;
   }
+  /* Gold budget: selection is a white device, gold stays on money. */
   .chip.selected {
-    border-color: var(--color-gold-400);
+    border-color: var(--color-ink-100);
     background: var(--color-stage-800);
-    color: var(--color-gold-300);
+    color: var(--color-ink-100);
   }
   /* Chroma removal is the disabled language — no opacity tricks */
   .chip.offline {

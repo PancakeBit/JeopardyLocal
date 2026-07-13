@@ -276,14 +276,18 @@
       --d: min(78vw, 340px, 45vh);
     }
   }
-  /* Waiting/spectate: shrinks away — not your moment. */
+  /* Waiting/spectate: the dead button gets out of the way — the countdown
+     is the useful thing now. */
   .housing.small {
-    scale: 0.6;
-    margin: calc(var(--d) * -0.18) 0;
+    scale: 0.42;
+    margin: calc(var(--d) * -0.28) 0;
   }
 
   .buzz {
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: var(--d);
     height: var(--d);
     border-radius: 999px;
@@ -413,9 +417,9 @@
     color: var(--color-gold-400);
   }
 
-  /* Spectate countdown: small (app-h2), not your drama. */
+  /* Spectate countdown: the star while someone else answers. */
   .spectate-count :global(.countdown) {
-    font-size: 1.5rem;
+    font-size: 3rem;
   }
 
   /* Revealed: button gone, answer up in gold Alfa Slab. */

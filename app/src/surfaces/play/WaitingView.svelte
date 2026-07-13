@@ -182,7 +182,7 @@
     font-size: 1.5rem;
   }
   .chip.mine {
-    border-color: var(--color-gold-400);
+    border-color: var(--color-ink-100);
   }
   /* Being drafted feels good: chip pops in with the celebration ease. */
   .chip.pop {
@@ -200,7 +200,7 @@
     width: 22px;
     height: 22px;
     margin-left: 10px;
-    color: var(--color-gold-400);
+    color: var(--color-ink-100);
   }
 
   /* ----- Team picker (lobby self-serve) ----- */
@@ -242,7 +242,7 @@
     cursor: pointer;
   }
   .team-btn.current {
-    border-color: var(--color-gold-400);
+    border-color: var(--color-ink-100);
     cursor: default;
     box-shadow: none;
   }
@@ -252,7 +252,7 @@
   .tag {
     font-family: var(--font-display);
     font-size: 0.65rem;
-    background: var(--color-gold-400);
+    background: var(--color-ink-100);
     color: var(--color-ink-900);
     border-radius: 6px;
     padding: 2px 6px;
@@ -287,7 +287,9 @@
     color: var(--color-ink-100);
   }
   .status strong.gold {
-    color: var(--color-gold-400);
+    color: var(--color-ink-100);
+    text-decoration: underline 2px var(--color-stage-700);
+    text-underline-offset: 3px;
   }
 
   @keyframes chip-pop {

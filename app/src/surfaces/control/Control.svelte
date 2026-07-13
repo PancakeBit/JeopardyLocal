@@ -180,7 +180,11 @@
         </section>
       {:else if screen === 'playing'}
         <section class="playing">
-          <ScoreStrip teams={s.teams} adjust={adjustScore} />
+          <!-- Judging focus: while a clue is live, everything but the console
+               drops chroma. Adjusters stay functional, just receded. -->
+          <div class="scorewrap" class:receded={!!s.active}>
+            <ScoreStrip teams={s.teams} adjust={adjustScore} />
+          </div>
 
           <div class="game">
             <div class="console-slot">
@@ -478,6 +482,15 @@
   .boardwrap.muted {
     filter: saturate(0.25) brightness(0.55);
     pointer-events: none;
+  }
+  .scorewrap {
+    transition: filter var(--t-quick) var(--ease-out), opacity var(--t-quick) var(--ease-out);
+  }
+  /* Receded, not disabled: adjusters still work mid-clue, they just stop
+     competing with the verdict row for the eye. */
+  .scorewrap.receded {
+    filter: saturate(0.3) brightness(0.7);
+    opacity: 0.8;
   }
   @media (min-width: 900px) {
     .game {

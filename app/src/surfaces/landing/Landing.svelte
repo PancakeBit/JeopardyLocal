@@ -265,7 +265,8 @@
     padding-bottom: 8px;
   }
   .code-field::placeholder {
-    color: var(--color-locked);
+    color: var(--color-ink-300);
+    opacity: 1; /* Firefox dims placeholders by default */
   }
 
   .name-field {

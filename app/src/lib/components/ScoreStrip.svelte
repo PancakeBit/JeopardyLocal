@@ -55,7 +55,9 @@
   {#each ranked as team, i (team.id)}
     <div
       class="chip"
-      class:leader={team.score === topScore && ranked.length > 1}
+      class:leader={team.score === topScore &&
+        ranked.length > 1 &&
+        ranked.some((t) => t.score !== 0)}
       class:mine={team.id === myTeamId}
       class:tilt-a={i % 2 === 0}
       class:tilt-b={i % 2 === 1}
@@ -106,18 +108,19 @@
   .tilt-b {
     rotate: var(--tilt-2);
   }
+  /* Gold budget: gold is money. Leader/YOU are white devices. */
   .leader {
-    border-color: var(--color-gold-400);
+    border-color: var(--color-ink-100);
   }
   .mine {
-    border-color: var(--color-gold-400);
+    border-color: var(--color-ink-100);
   }
   .you {
     position: absolute;
     top: -12px;
     right: -10px;
     rotate: var(--tilt-3);
-    background: var(--color-gold-400);
+    background: var(--color-ink-100);
     color: var(--color-ink-900);
     font-family: var(--font-display);
     font-size: 0.7rem;

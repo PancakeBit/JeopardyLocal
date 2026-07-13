@@ -45,18 +45,25 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 24px;
+    gap: 20px;
     padding: 24px;
+    /* Reserve room for the rescue banner so rule 6 never hides under it. */
+    padding-bottom: 88px;
     overflow-y: auto;
   }
   .card {
+    /* margin:auto centers when there's room but stays scrollable-from-top
+       when there isn't — flex centering clips overflowing content. */
+    margin: auto auto 0;
     background: var(--color-board-500);
     border: var(--border-chunk);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-hero);
-    padding: clamp(20px, 4vh, 48px) clamp(24px, 5vw, 64px);
+    padding: clamp(16px, 3vh, 40px) clamp(24px, 5vw, 64px);
     max-width: 68rem;
+  }
+  .footer {
+    margin-bottom: auto;
   }
   /* Whimsy in the frame, clarity in the content: slab tilts, text doesn't. */
   .card-inner {
@@ -68,7 +75,7 @@
     font-weight: 400;
     color: var(--color-gold-400);
     text-shadow: 3px 3px 0 var(--color-gold-600);
-    font-size: clamp(2rem, 5.5vw, 4.5rem);
+    font-size: clamp(1.8rem, 4.2vh, 3.4rem);
     line-height: 1.15;
     text-align: center;
   }
@@ -81,16 +88,19 @@
     gap: clamp(10px, 2vh, 20px);
   }
   .rule {
-    font-size: clamp(1.2rem, 2.4vw, 2rem);
+    font-size: clamp(1.1rem, 2.6vh, 1.7rem);
     font-weight: 600;
     line-height: 1.4;
     color: var(--color-ink-100);
     animation: rule-in 420ms var(--ease-out) backwards;
     animation-delay: calc(var(--i) * 600ms + 500ms);
   }
+  /* Gold budget: gold is money — emphasis here is weight + white, not color. */
   .key {
-    color: var(--color-gold-300);
+    color: var(--color-ink-100);
     font-weight: 800;
+    text-decoration: underline 3px var(--color-board-700);
+    text-underline-offset: 4px;
   }
   .footer {
     margin: 0;

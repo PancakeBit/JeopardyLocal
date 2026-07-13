@@ -269,9 +269,8 @@
           <p class="status">Time's up for {buzzer ? buzzer.name : 'them'} — host's call.</p>
         {:else}
           <Countdown big deadline={active.answerDeadline} total={s.answerSeconds} />
-          <p class="status">
-            {buzzer ? buzzer.name : 'Someone'}{buzzerTeam ? ` — ${buzzerTeam.name}` : ''} — ANSWER!
-          </p>
+          <!-- Name already on the slab above — don't repeat it. -->
+          <p class="status">ANSWER!</p>
         {/if}
       </div>
     {/if}
