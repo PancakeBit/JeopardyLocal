@@ -7,10 +7,17 @@
   import { flip } from 'svelte/animate';
   import { rankedTeams } from '../winner.js';
 
-  let { teams = {}, myTeamId = null, adjust = null, big = false } = $props();
+  let { teams = {}, myTeamId = null, adjust = null, big = false, pinMine = false } = $props();
 
-  const ranked = $derived(rankedTeams(teams));
-  const topScore = $derived(ranked.length ? ranked[0].score : 0);
+  // pinMine: contestant phones put YOUR team first, rest ranked (§7 chrome).
+  const ranked = $derived.by(() => {
+    const r = rankedTeams(teams);
+    if (!pinMine || !myTeamId) return r;
+    return [...r.filter((t) => t.id === myTeamId), ...r.filter((t) => t.id !== myTeamId)];
+  });
+  const topScore = $derived(
+    ranked.length ? Math.max(...ranked.map((t) => t.score)) : 0
+  );
 
   // Animated display values: tick toward the real score (M8).
   let shown = $state({});

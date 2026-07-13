@@ -37,6 +37,16 @@ export function diffState(prev, next) {
       events.push({ type: 'wrong', teamId });
     }
     if (a.revealed && !pa.revealed) events.push({ type: 'reveal' });
+    // Format free pass: answering ended, buzzers reopened, but nobody was
+    // locked out and no reveal happened (game.js judge('format') path).
+    if (
+      pa.phase === 'answering' &&
+      a.phase === 'buzzing' &&
+      a.lockedOutTeamIds.length === pa.lockedOutTeamIds.length &&
+      !a.revealed
+    ) {
+      events.push({ type: 'format', socketId: pa.buzzedSocketId });
+    }
   }
 
   if (!a && pa && prev.state === 'playing' && next.state !== 'finished') {

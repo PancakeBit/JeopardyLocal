@@ -125,6 +125,33 @@ describe('diffState', () => {
     expect(types(diffState(prev, next))).not.toContain('join');
   });
 
+  it('emits format when an answer ends with no lockout, no reveal (free pass)', () => {
+    const prev = {
+      ...base(),
+      active: { ...activeBase(), phase: 'answering', buzzedSocketId: 's1' },
+    };
+    const next = { ...base(), active: activeBase() };
+    expect(types(diffState(prev, next))).toContain('format');
+  });
+
+  it('does not emit format on a wrong answer (lockout grew)', () => {
+    const prev = {
+      ...base(),
+      active: { ...activeBase(), phase: 'answering', buzzedSocketId: 's1' },
+    };
+    const next = { ...base(), active: { ...activeBase(), lockedOutTeamIds: ['t1'] } };
+    expect(types(diffState(prev, next))).not.toContain('format');
+  });
+
+  it('does not emit format on a mid-answer reveal', () => {
+    const prev = {
+      ...base(),
+      active: { ...activeBase(), phase: 'answering', buzzedSocketId: 's1' },
+    };
+    const next = { ...base(), active: { ...activeBase(), revealed: true } };
+    expect(types(diffState(prev, next))).not.toContain('format');
+  });
+
   it('emits score events with per-team deltas', () => {
     const next = { ...base() };
     next.teams = {
