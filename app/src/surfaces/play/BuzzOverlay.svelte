@@ -69,6 +69,9 @@
       case 'offline':
         return 'Reconnecting…';
       case 'revealed':
+        if (active.phase === 'answering' && active.buzzedSocketId === myId) {
+          return 'Answer’s up — the host is judging your answer.';
+        }
         return 'Answer’s up — next clue soon.';
       default:
         return '';

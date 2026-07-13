@@ -229,7 +229,13 @@
       <div class="reveal-band">
         <p class="answer">{clue.answer || '(no answer given)'}</p>
       </div>
-      <p class="status">Host will close the clue.</p>
+      {#if active.phase === 'answering' && buzzer}
+        <p class="status">
+          {buzzer.name}{buzzerTeam ? ` — ${buzzerTeam.name}` : ''} — host's call!
+        </p>
+      {:else}
+        <p class="status">Host will close the clue.</p>
+      {/if}
     {:else if active.phase === 'buzzing'}
       <div class="bottom-zone">
         <p class="status pulse">BUZZERS ARE LIVE</p>

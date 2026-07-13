@@ -209,13 +209,9 @@ class Game {
     if (!this.active) throw new Error('No clue open');
     clearTimeout(this.answerTimer);
     this.active.revealed = true;
-    // Revealing mid-answer cancels the pending answer without penalty.
-    if (this.active.phase === 'answering') {
-      this.active.phase = 'buzzing';
-      this.active.buzzedSocketId = null;
-    }
+    // A pending answer stays judgeable after the reveal — only the clock
+    // stops. New buzzes are still blocked by the revealed flag.
     this.active.answerDeadline = null;
-    this.active.timeExpired = false;
     this.touch();
   }
 

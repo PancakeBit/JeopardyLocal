@@ -50,6 +50,8 @@ async function main() {
     stdio: 'ignore',
   });
   await new Promise((r) => setTimeout(r, 800));
+  // Crashed runs must not leak the spawned server onto the port.
+  process.on('exit', () => server.kill());
 
   const host = await connect();
   const { code } = await emit(host, 'host:create', null);

@@ -33,7 +33,9 @@
     const who = buzzedTeam ? `${name} (${buzzedTeam.name})` : name;
     const base = active.timeExpired
       ? `TIME'S UP for ${name} — judge it.`
-      : `${who} buzzed — judge it.`;
+      : active.revealed
+        ? `${who} buzzed — answer's on screen, judge it.`
+        : `${who} buzzed — judge it.`;
     return base + (passSpent ? ' (format pass used)' : '');
   });
 
