@@ -8,7 +8,7 @@ const { spawn } = require('child_process');
 const puppeteer = require('puppeteer-core');
 
 const PORT = process.env.PORT || 3198;
-const URL = `http://localhost:${PORT}`;
+const BASE = `http://localhost:${PORT}`;
 const SHOTS =
   process.argv.includes('--shots')
     ? process.argv[process.argv.indexOf('--shots') + 1]
@@ -98,16 +98,16 @@ async function main() {
 
   // ---------- Landing ----------
   const landing = await ctx(1280, 800);
-  await landing.goto(`${URL}/`);
+  await landing.goto(`${BASE}/`);
   await waitForText(landing, 'JOIN A GAME', 'landing join slab');
   await shot(landing, '01-landing');
-  await landing.goto(`${URL}/?code=KQZT`);
+  await landing.goto(`${BASE}/?code=KQZT`);
   await sleep(300);
   await shot(landing, '02-landing-code-fastpath');
 
   // ---------- Display: create room ----------
   const display = await ctx(1600, 900);
-  await display.goto(`${URL}/host.html`);
+  await display.goto(`${BASE}/host.html`);
   await display.waitForFunction(() => sessionStorage.getItem('hostCode'), { timeout: 8000 });
   const code = await display.evaluate(() => sessionStorage.getItem('hostCode'));
   ok(`room created (${code})`, /^[A-Z]{4}$/.test(code));
@@ -132,25 +132,36 @@ async function main() {
     ok(`open editor modal row ${row + 1}`, opened);
     await sleep(250);
     const filled = await display.evaluate((r) => {
-      const modal = [...document.querySelectorAll('div, dialog, section')].find(
-        (e) => e.offsetParent && [...e.querySelectorAll('textarea, input')].length >= 2 &&
-          /clue/i.test(e.textContent) && /answer/i.test(e.textContent)
-      );
-      if (!modal) return false;
+      // Scope to the modal: walk up from the textarea (unique to the clue
+      // modal) to the nearest ancestor that also contains an answer input —
+      // never the page-level editor container (category inputs live there).
+      const ta = [...document.querySelectorAll('textarea')].find((e) => e.offsetParent);
+      if (!ta) return false;
+      let modal = ta.parentElement;
+      while (
+        modal &&
+        ![...modal.querySelectorAll('input')].some((i) =>
+          /answer|response/i.test(i.placeholder || '') ||
+          /answer/i.test(i.closest('label')?.textContent || '')
+        )
+      ) {
+        modal = modal.parentElement;
+      }
+      if (!modal || modal === document.body) return false;
       const set = (el, v) => {
         const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement;
         Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, v);
         el.dispatchEvent(new Event('input', { bubbles: true }));
       };
-      const clueField =
-        modal.querySelector('textarea') ||
-        [...modal.querySelectorAll('input[type=text], input:not([type])')][0];
-      if (!clueField) return false;
+      const clueField = ta;
       set(clueField, `This test clue number ${r + 1} pays out real fake money`);
       const answerField = [...modal.querySelectorAll('input')].find(
-        (i) => i !== clueField && (i.type === 'text' || !i.type || i.placeholder?.match(/answer|response/i))
+        (i) =>
+          /answer|response/i.test(i.placeholder || '') ||
+          /answer/i.test(i.closest('label')?.textContent || '')
       );
-      if (answerField) set(answerField, `What is answer ${r + 1}?`);
+      if (!answerField) return false;
+      set(answerField, `What is answer ${r + 1}?`);
       const save = [...modal.querySelectorAll('button')].find((b) => /save/i.test(b.textContent));
       if (!save) return false;
       save.click();
@@ -168,7 +179,7 @@ async function main() {
   // ---------- Two contestants join ----------
   const join = async (name) => {
     const p = await ctx(390, 844, true);
-    await p.goto(`${URL}/`);
+    await p.goto(`${BASE}/`);
     await p.evaluate(
       (c, n) => {
         sessionStorage.setItem('joinCode', c);
@@ -177,7 +188,7 @@ async function main() {
       code,
       name
     );
-    await p.goto(`${URL}/play.html`);
+    await p.goto(`${BASE}/play.html`);
     await waitForText(p, "YOU'RE IN", `${name} joined`);
     return p;
   };
@@ -198,28 +209,42 @@ async function main() {
       if (!inp) return false;
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(inp, tn);
       inp.dispatchEvent(new Event('input', { bubbles: true }));
-      const form = inp.closest('form');
-      const btn = (form || inp.parentElement)?.querySelector('button[type=submit], button');
-      if (btn) btn.click();
-      else inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       return true;
     }, teamName);
-    ok(`create team ${teamName}`, typed);
+    await sleep(200); // let reactivity enable the Add button
+    const added = await display.evaluate(() => {
+      const add = [...document.querySelectorAll('button')].find(
+        (b) => b.offsetParent && /^add$/i.test(b.textContent.trim()) && !b.disabled
+      );
+      if (!add) return false;
+      add.click();
+      return true;
+    });
+    ok(`create team ${teamName}`, typed && added);
     await sleep(300);
   };
   await addTeam('Bees');
   await addTeam('Wasps');
 
   const assign = async (playerName, teamName) => {
-    await clickText(display, 'button, [class*=chip]', playerName, `select ${playerName}`);
-    await sleep(150);
+    const chipHit = await display.evaluate((pn) => {
+      const chip = [...document.querySelectorAll('button')].find(
+        (b) => b.offsetParent && b.textContent.trim() === pn
+      );
+      if (!chip) return false;
+      chip.click();
+      return true;
+    }, playerName);
+    ok(`select ${playerName}`, chipHit);
+    await sleep(250); // reactivity: assign buttons enable after selection
     const done = await display.evaluate((tn) => {
-      const btns = [...document.querySelectorAll('button')].filter(
+      const byAssign = [...document.querySelectorAll('button')].filter(
         (b) => /assign/i.test(b.textContent) && b.offsetParent && !b.disabled
       );
-      const col = btns.find((b) => b.closest('div,section')?.textContent.includes(tn)) || btns[0];
-      if (!col) return false;
-      col.click();
+      const target =
+        byAssign.find((b) => b.closest('div,section')?.textContent.includes(tn)) || byAssign[0];
+      if (!target) return false;
+      target.click();
       return true;
     }, teamName);
     ok(`assign ${playerName} -> ${teamName}`, done);
@@ -237,7 +262,7 @@ async function main() {
 
   // ---------- Controller attaches ----------
   const control = await ctx(390, 844, true);
-  await control.goto(`${URL}/control.html?code=${code}`);
+  await control.goto(`${BASE}/control.html?code=${code}`);
   await waitForText(control, 'TO THE BOARD', 'controller intro');
   await shot(control, '11-control-intro');
   await clickText(control, 'button', 'TO THE BOARD');
@@ -315,10 +340,13 @@ async function main() {
   await sleep(400);
 
   // Trust model: contestant page state must not contain the answer pre-reveal.
-  const leak = await rosa.evaluate(() =>
-    document.body.innerText.toLowerCase().includes('what is answer 2')
-  );
-  ok('answer NOT on contestant screen pre-reveal', !leak);
+  const leak = await rosa.evaluate(() => {
+    const t = document.body.innerText;
+    const i = t.toLowerCase().indexOf('what is answer 2');
+    return i === -1 ? null : t.slice(Math.max(0, i - 120), i + 60).replace(/\n/g, ' | ');
+  });
+  ok('answer NOT on contestant screen pre-reveal', leak === null);
+  if (leak) console.log('LEAK CONTEXT:', leak);
 
   await clickText(control, 'button', 'Reveal');
   await sleep(500);
