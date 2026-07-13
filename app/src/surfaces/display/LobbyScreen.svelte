@@ -1,0 +1,412 @@
+<script>
+  // §6.2 lobby — the pre-show. Huge code + QR, click-chip-then-assign team
+  // builder with FLIP moves (M11), inline +Team (no prompt()).
+  import { crossfade } from 'svelte/transition';
+  import { flip } from 'svelte/animate';
+  import { quintOut, backOut } from 'svelte/easing';
+  import CodeSlab from '../../lib/components/CodeSlab.svelte';
+  import CopyButton from './CopyButton.svelte';
+  import { qrDataUrl } from '../../lib/qr.js';
+  import { reducedMotion } from '../../lib/confetti.js';
+
+  let { room } = $props();
+  const s = $derived(room.state);
+  const reduced = reducedMotion();
+
+  const [send, receive] = crossfade({
+    duration: reduced ? 0 : 240,
+    easing: quintOut,
+    // New joins (no counterpart): pop in with the celebration ease (M11).
+    fallback(node) {
+      if (reduced) return { duration: 0 };
+      return {
+        duration: 240,
+        easing: backOut,
+        css: (t) => `transform: scale(${0.5 + 0.5 * t}); opacity: ${t};`,
+      };
+    },
+  });
+
+  let selected = $state(null); // socketId awaiting a team click
+  let addingTeam = $state(false);
+  let teamName = $state('');
+  let teamField = $state(null);
+  let error = $state('');
+
+  const entries = $derived(Object.entries(s.contestants));
+  const unassigned = $derived(entries.filter(([, c]) => c.teamId === null));
+  const teams = $derived(Object.entries(s.teams));
+  const ready = $derived(entries.length > 0 && entries.every(([, c]) => c.teamId !== null));
+  const lobbyHint = $derived(
+    ready ? 'Ready to start.' : 'Need at least one contestant, everyone on a team.'
+  );
+  const shareUrl = $derived(s.shareUrl || '');
+  const controlUrl = $derived(shareUrl ? shareUrl.replace('/?code=', '/control.html?code=') : '');
+
+  // QR regenerates only when the share URL actually changes.
+  let qrPromise = $state(null);
+  let lastQrUrl = '';
+  $effect(() => {
+    if (shareUrl && shareUrl !== lastQrUrl) {
+      lastQrUrl = shareUrl;
+      qrPromise = qrDataUrl(shareUrl);
+    }
+  });
+
+  $effect(() => {
+    if (addingTeam) teamField?.focus();
+  });
+
+  async function emit(event, payload) {
+    error = '';
+    const res = await room.emitAck(event, payload);
+    if (res && !res.ok) error = res.error || 'Something went wrong.';
+  }
+
+  function assign(teamId) {
+    if (!selected) return;
+    emit('host:assign', { socketId: selected, teamId });
+    selected = null;
+  }
+
+  function createTeam() {
+    const name = teamName.trim();
+    if (!name) return;
+    emit('host:team:create', { name });
+    teamName = '';
+    addingTeam = false;
+  }
+</script>
+
+<div class="lobby">
+  <!-- Hero: the join lockup, readable from across the room -->
+  <div class="hero">
+    <div class="join-lockup">
+      <CodeSlab code={s.code} big />
+      <p class="join-url">
+        <a class="share-link" href={shareUrl} target="_blank" rel="noopener">{shareUrl}</a>
+        <CopyButton text={shareUrl} />
+      </p>
+      <p class="ctl-row">
+        Host controller (open on your phone — this screen faces the crowd):
+        <a class="ctl-link" href={controlUrl} target="_blank" rel="noopener">{controlUrl}</a>
+        <CopyButton text={controlUrl} />
+      </p>
+    </div>
+    {#if qrPromise}
+      {#await qrPromise then qr}
+        <div class="qr-slab tilt-1">
+          <img class="qr" src={qr} alt="QR code — scan to join at {shareUrl}" />
+        </div>
+      {/await}
+    {/if}
+  </div>
+
+  <!-- Team builder -->
+  <p class="builder-hint">Click a contestant, then a team.</p>
+  <div class="builder">
+    <div class="pool slab">
+      <h3 class="panel-title">Unassigned</h3>
+      <div class="chip-list">
+        {#each unassigned as [sid, c] (sid)}
+          <button
+            type="button"
+            class="chip pressable"
+            class:selected={selected === sid}
+            class:offline={!c.connected}
+            animate:flip={{ duration: reduced ? 0 : 240 }}
+            in:receive={{ key: sid }}
+            out:send={{ key: sid }}
+            onclick={() => (selected = selected === sid ? null : sid)}
+            aria-pressed={selected === sid}
+          >
+            {c.name}{c.connected ? '' : ' (offline)'}
+          </button>
+        {/each}
+        {#if !unassigned.length}
+          <div class="empty">
+            {#if entries.length}
+              <p class="hint">Everyone assigned.</p>
+            {:else}
+              <p class="hint">No one has joined yet</p>
+              <svg
+                class="doodle"
+                viewBox="0 0 100 60"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+              >
+                <path d="M10 52 C 40 48, 70 34, 88 12" />
+                <path d="M74 12 L 88 12 L 86 27" />
+              </svg>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    </div>
+
+    <div class="team-cols">
+      {#each teams as [teamId, team] (teamId)}
+        <div class="team-col slab" class:target={!!selected}>
+          <h3 class="panel-title">{team.name}</h3>
+          <div class="chip-list">
+            {#each entries.filter(([, c]) => c.teamId === teamId) as [sid, c] (sid)}
+              <button
+                type="button"
+                class="chip pressable"
+                class:selected={selected === sid}
+                class:offline={!c.connected}
+                animate:flip={{ duration: reduced ? 0 : 240 }}
+                in:receive={{ key: sid }}
+                out:send={{ key: sid }}
+                onclick={() => (selected = selected === sid ? null : sid)}
+                aria-pressed={selected === sid}
+              >
+                {c.name}{c.connected ? '' : ' (offline)'}
+              </button>
+            {/each}
+          </div>
+          <button
+            type="button"
+            class="btn assign"
+            disabled={!selected}
+            onclick={() => assign(teamId)}
+          >
+            Assign here
+          </button>
+        </div>
+      {/each}
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    {#if addingTeam}
+      <form
+        class="team-form"
+        onsubmit={(e) => {
+          e.preventDefault();
+          createTeam();
+        }}
+      >
+        <input
+          class="field"
+          placeholder="Team name"
+          maxlength="30"
+          bind:value={teamName}
+          bind:this={teamField}
+          onkeydown={(e) => {
+            if (e.key === 'Escape') {
+              addingTeam = false;
+              teamName = '';
+            }
+          }}
+        />
+        <button type="submit" class="btn btn-primary" disabled={!teamName.trim()}>Add</button>
+        <button
+          type="button"
+          class="btn"
+          onclick={() => {
+            addingTeam = false;
+            teamName = '';
+          }}
+        >
+          Cancel
+        </button>
+      </form>
+    {:else}
+      <button type="button" class="btn" onclick={() => (addingTeam = true)}>+ Team</button>
+    {/if}
+    <button
+      type="button"
+      class="btn btn-primary"
+      disabled={!ready}
+      onclick={() => emit('host:game:start')}
+    >
+      Start game
+    </button>
+    <span class="hint">{lobbyHint}</span>
+    {#if error}
+      <span class="error" role="alert">{error}</span>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .lobby {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 32px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    padding: 16px 0 8px;
+  }
+  .join-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .join-url {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .share-link {
+    color: var(--color-ink-100);
+    font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+    font-weight: 700;
+  }
+  /* Host-only info: visually quieter row */
+  .ctl-row {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    color: var(--color-ink-300);
+    font-size: 0.95rem;
+  }
+  .ctl-link {
+    color: var(--color-ink-300);
+    text-decoration: underline;
+  }
+  .qr-slab {
+    padding: 12px;
+    background: var(--color-ink-100);
+    border: var(--border-chunk);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-set);
+  }
+  .qr {
+    display: block;
+    width: clamp(160px, 22vh, 260px);
+    height: auto;
+  }
+
+  .builder-hint {
+    margin: 0;
+    color: var(--color-ink-300);
+    font-weight: 600;
+  }
+  .builder {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) 3fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .pool,
+  .team-col {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .team-col.target {
+    border-color: var(--color-gold-400);
+    border-style: dashed;
+  }
+  .team-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 20px;
+  }
+  .panel-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.15rem;
+    color: var(--color-gold-400);
+    line-height: 1.15;
+  }
+  .chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 52px;
+    align-content: flex-start;
+  }
+  .chip {
+    padding: 10px 18px;
+    background: var(--color-stage-700);
+    border: var(--border-chunk);
+    border-radius: var(--radius-round, 999px);
+    box-shadow: var(--shadow-flat);
+    color: var(--color-ink-100);
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 48px;
+  }
+  .chip.selected {
+    border-color: var(--color-gold-400);
+    background: var(--color-stage-800);
+    color: var(--color-gold-300);
+  }
+  /* Chroma removal is the disabled language — no opacity tricks */
+  .chip.offline {
+    background: var(--color-locked);
+    font-style: italic;
+    box-shadow: none;
+  }
+  .assign {
+    align-self: flex-start;
+    padding: 8px 16px;
+    font-size: 1rem;
+  }
+
+  .empty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hint {
+    margin: 0;
+    color: var(--color-ink-300);
+    font-size: 0.95rem;
+  }
+  .doodle {
+    width: 72px;
+    height: 44px;
+    color: var(--color-gold-400);
+    flex: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .team-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .error {
+    color: var(--color-wrong);
+    font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    .builder {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
