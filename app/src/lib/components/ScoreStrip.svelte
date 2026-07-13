@@ -5,6 +5,7 @@
    * adjust: optional (teamId, delta) => void — renders ±100 (controller).
    */
   import { flip } from 'svelte/animate';
+  import { untrack } from 'svelte';
   import { rankedTeams } from '../winner.js';
 
   let { teams = {}, myTeamId = null, adjust = null, big = false, pinMine = false } = $props();
@@ -27,7 +28,8 @@
   $effect(() => {
     for (const t of ranked) {
       const target = t.score;
-      const current = shown[t.id];
+      // untrack: ticking `shown` must not re-trigger this effect.
+      const current = untrack(() => shown[t.id]);
       if (current === undefined) {
         shown[t.id] = target;
       } else if (current !== target) {

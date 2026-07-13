@@ -89,7 +89,12 @@ Server → clients:
 - Host disconnect: room persists 5 min; reopening host page with room code reclaims host (store code in host's `sessionStorage`). If not reclaimed, room deleted.
 - Rooms garbage-collected after 2 h idle.
 
-## UI Screens (vanilla, no framework)
+## UI Screens
+
+> **Superseded:** the frontend is now a Svelte 5 + Vite app (`app/` → built to
+> `dist/`, served by default; `JL_UI=public` falls back to the legacy pages).
+> The authoritative screen/state/motion spec is `DESIGN.md`. The list below
+> describes the original vanilla pages kept in `public/`.
 
 1. **Landing** (`/`): two buttons — Host / Join. Join: code + name inputs.
 2. **Host — editor**: grid of category name inputs + clue cells; click cell → modal with value/clue/answer fields.

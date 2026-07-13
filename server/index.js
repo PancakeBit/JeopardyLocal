@@ -12,9 +12,9 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// JL_UI=dist serves the built Svelte frontend; default stays on the vanilla
-// public/ pages until the new UI passes end-to-end verification.
-const uiDir = process.env.JL_UI === 'dist' ? 'dist' : 'public';
+// Serves the built frontend from dist/ (npm run build). JL_UI=public falls
+// back to the legacy vanilla pages.
+const uiDir = process.env.JL_UI === 'public' ? 'public' : 'dist';
 app.use(express.static(path.join(__dirname, '..', uiDir)));
 
 // --- State sync ---
