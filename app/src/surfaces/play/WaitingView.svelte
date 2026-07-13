@@ -8,6 +8,9 @@
    */
   let { s, team, me = null, myTeamId = null, onJoin = null, onCreate = null } = $props();
 
+  // It's YOUR badge moment — say their name (first word fits the slab).
+  const firstName = $derived(me && me.name ? me.name.split(' ')[0].toUpperCase() : null);
+
   let creating = $state(false);
   let newName = $state('');
   let error = $state('');
@@ -43,7 +46,7 @@
 </script>
 
 <main class="waiting">
-  <h1 class="headline tilt-1">YOU'RE IN!</h1>
+  <h1 class="headline tilt-1">{firstName ? `YOU'RE IN, ${firstName}!` : "YOU'RE IN!"}</h1>
 
   {#if team}
     {#key team.name}

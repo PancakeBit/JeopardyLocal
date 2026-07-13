@@ -6,7 +6,14 @@
    * compact: controller/phone density (smaller cells, no tilt)
    * intro:   run the one-time build-in cascade (display, M2)
    */
-  let { board = [], onCell = null, compact = false, intro = false, fill = false } = $props();
+  let {
+    board = [],
+    onCell = null,
+    compact = false,
+    intro = false,
+    fill = false,
+    glint = null, // "catIdx:clueIdx" — one-shot idle shimmer on that cell (M14)
+  } = $props();
 
   const rows = $derived(board[0] ? board[0].clues.length : 0);
   // Column-by-column cascade delay for the M2 build-in.
@@ -56,7 +63,7 @@
           role="gridcell"
           aria-label="{cat.name} for ${clue.value}"
         >
-          <span class="money value">${clue.value}</span>
+          <span class="money value" class:glint={glint === `${ci}:${ri}`}>${clue.value}</span>
         </div>
       {/if}
     {/each}
@@ -185,6 +192,25 @@
       scale: 1;
     }
   }
+  /* M14 idle glint: one value catches the light for a beat. */
+  .value.glint {
+    animation: glint 500ms var(--ease-out);
+  }
+  @keyframes glint {
+    0% {
+      transform: skewX(0deg);
+      filter: brightness(1);
+    }
+    35% {
+      transform: skewX(-3deg) translateY(-2px);
+      filter: brightness(1.5);
+    }
+    100% {
+      transform: skewX(0deg);
+      filter: brightness(1);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .intro .cell {
       animation: none;
@@ -192,6 +218,9 @@
     .tilt-a,
     .tilt-b {
       rotate: none;
+    }
+    .value.glint {
+      animation: none;
     }
   }
 </style>

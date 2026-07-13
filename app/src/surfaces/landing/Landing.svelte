@@ -44,6 +44,14 @@
     code = e.currentTarget.value.toUpperCase();
   }
 
+  // For whoever opens the console instead of buzzing:
+  console.log(
+    '%cJEOPARDY%clocal',
+    'font-weight:bold;font-size:20px;color:#ffc933;',
+    'font-size:12px;color:#f7f5ff;',
+    "\n…and the category is: 'People Who Read Consoles' for $400."
+  );
+
   /* Set dressing: static gold 4-point star sparks, scattered, ≤8% opacity. */
   const sparks = [
     { x: '7%', y: '14%', s: 26, r: 12, o: 0.07 },
@@ -63,7 +71,7 @@
     {#each sparks as sp}
       <svg
         class="spark"
-        style="left: {sp.x}; top: {sp.y}; width: {sp.s}px; height: {sp.s}px; opacity: {sp.o}; rotate: {sp.r}deg"
+        style="left: {sp.x}; top: {sp.y}; width: {sp.s}px; height: {sp.s}px; opacity: {sp.o}; rotate: {sp.r}deg; --tw: {sp.r % 5}"
         viewBox="0 0 24 24"
         fill="var(--color-gold-400)"
       >
@@ -174,11 +182,30 @@
   }
   .spark {
     position: absolute;
+    /* Twinkle: each spark breathes on its own slow cycle. */
+    animation: twinkle 6s ease-in-out infinite;
+    animation-delay: calc(var(--tw, 0) * 1.3s);
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      filter: brightness(1);
+      scale: 1;
+    }
+    50% {
+      filter: brightness(2.2);
+      scale: 1.15;
+    }
   }
 
   .lockup {
     rotate: var(--tilt-1);
     animation: rise var(--t-scene) var(--ease-out) both;
+    transition: rotate var(--t-quick) var(--ease-pop);
+  }
+  /* The sign wobbles if you poke it. */
+  .lockup:hover {
+    rotate: calc(var(--tilt-1) * -1.6);
   }
 
   /* ---------- Slab layout: asymmetric, not twin cards ---------- */
@@ -370,8 +397,14 @@
     .lockup,
     .join-slab,
     .host-slab,
-    .error-slab {
+    .error-slab,
+    .spark {
       animation: none;
+    }
+    .lockup,
+    .lockup:hover {
+      rotate: none;
+      transition: none;
     }
   }
 </style>

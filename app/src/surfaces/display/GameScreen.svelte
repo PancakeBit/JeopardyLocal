@@ -11,6 +11,7 @@
   import { rankedTeams } from '../../lib/winner.js';
   import { reducedMotion } from '../../lib/confetti.js';
   import { createTicker } from '../../lib/room.svelte.js';
+  import { Sound } from '../../lib/sound.js';
 
   let { room, intro = false } = $props();
   const s = $derived(room.state);
@@ -131,6 +132,33 @@
     });
   }
 
+  // M14 idle glint: every ~18s of dead air, one random live cell catches the
+  // light. The set breathes while the party argues about the last ruling.
+  let glintKey = $state(null);
+  $effect(() => {
+    if (reduced) return;
+    const id = setInterval(() => {
+      const st = room.state;
+      if (!st || st.active) return;
+      const live = [];
+      st.board.forEach((cat, ci) =>
+        cat.clues.forEach((c, ri) => {
+          if (c && !c.done) live.push(`${ci}:${ri}`);
+        })
+      );
+      if (!live.length) return;
+      glintKey = live[Math.floor(Math.random() * live.length)];
+      after(600, () => (glintKey = null));
+    }, 18000);
+    return () => clearInterval(id);
+  });
+
+  // Host-booth personality: verdict stamps rotate their copy so the 14th
+  // correct answer of the night doesn't sound like the 1st.
+  const CORRECT_STAMPS = ['CORRECT!', 'NAILED IT!', "THAT'S IT!", 'MONEY!'];
+  const WRONG_STAMPS = ['WRONG', 'NOPE', 'NOT IT'];
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
   function startFly(teamId) {
     if (reduced || !scoreWrap || !lastValue) return;
     const ranked = rankedTeams(room.state.teams);
@@ -166,12 +194,12 @@
         case 'wrong':
           vignette = true;
           after(450, () => (vignette = false));
-          showStamp('WRONG', 'wrong');
+          showStamp(pick(WRONG_STAMPS), 'wrong');
           break;
         case 'correct':
           flash = 'correct';
           after(420, () => (flash = null));
-          showStamp('CORRECT!', 'correct');
+          showStamp(pick(CORRECT_STAMPS), 'correct');
           break;
         case 'score':
           if (ev.delta > 0 && stamp && stamp.kind === 'correct') startFly(ev.teamId);
@@ -191,6 +219,8 @@
   $effect(() => {
     if (ticker.seconds === 2) tickAnnounce = '2 seconds left';
     else if (ticker.seconds === null) tickAnnounce = '';
+    // Room speaker: quiet woodblock on the last three seconds (§11).
+    if (ticker.seconds !== null && ticker.seconds <= 3 && ticker.seconds > 0) Sound.tick();
   });
 </script>
 
@@ -206,7 +236,7 @@
       style:transform="scale({boardScale})"
       style:width={boardScale < 1 ? `${(1 / boardScale) * 100}%` : '100%'}
     >
-      <Board board={s.board} {intro} fill />
+      <Board board={s.board} {intro} fill glint={glintKey} />
     </div>
   </div>
 </div>

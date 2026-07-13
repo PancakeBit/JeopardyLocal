@@ -60,6 +60,19 @@
 </script>
 
 <div class="finished">
+  <!-- The crown: hand-cut plywood, slightly crooked, like everything here. -->
+  <svg class="crown" viewBox="0 0 64 40" aria-hidden="true">
+    <path
+      d="M4 34 L8 12 L20 24 L32 4 L44 24 L56 12 L60 34 Z"
+      fill="var(--color-gold-400)"
+      stroke="var(--color-stage-950)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+    <circle cx="8" cy="10" r="3.4" fill="var(--color-gold-300)" stroke="var(--color-stage-950)" stroke-width="2" />
+    <circle cx="32" cy="4" r="3.4" fill="var(--color-gold-300)" stroke="var(--color-stage-950)" stroke-width="2" />
+    <circle cx="56" cy="10" r="3.4" fill="var(--color-gold-300)" stroke="var(--color-stage-950)" stroke-width="2" />
+  </svg>
   <p class="eyebrow">{tie ? "IT'S A TIE!" : 'WINNER'}</p>
 
   <div class="names">
@@ -115,6 +128,24 @@
     border-bottom: var(--border-chunk);
     transform: rotate(var(--tilt-1));
     z-index: -1;
+  }
+  .crown {
+    width: clamp(64px, 9vw, 120px);
+    rotate: var(--tilt-3);
+    margin-bottom: -8px;
+    filter: drop-shadow(5px 5px 0 oklch(0.1 0.04 278));
+    animation: crown-drop 500ms var(--ease-pop) backwards;
+    animation-delay: 400ms;
+  }
+  @keyframes crown-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-40px) rotate(12deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotate(0);
+    }
   }
   .eyebrow {
     margin: 0;
@@ -217,6 +248,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .crown {
+      rotate: none;
+      animation: fade-in 150ms ease-out backwards;
+      animation-delay: 0ms;
+    }
     .eyebrow,
     .winner-name,
     .chip {

@@ -16,6 +16,15 @@
     !!me && me.teamId !== null && active.lockedOutTeamIds.includes(me.teamId)
   );
   const amBuzzer = $derived(active.buzzedSocketId === myId);
+
+  // Easter egg: one player in ~10 gets SMASH for the whole night — it's
+  // deterministic on their name, so it's THEIR button. Let them discover it.
+  const buzzWord = $derived.by(() => {
+    const name = me && me.name ? me.name : '';
+    let h = 0;
+    for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return h % 10 === 7 ? 'SMASH' : 'BUZZ';
+  });
   const buzzerName = $derived.by(() => {
     const c = active.buzzedSocketId ? s.contestants[active.buzzedSocketId] : null;
     return c ? c.name : 'Someone';
@@ -167,7 +176,7 @@
           {:else if mode === 'noteam'}
             <span class="label small-label">NO TEAM</span>
           {:else}
-            <span class="label">BUZZ</span>
+            <span class="label">{buzzWord}</span>
           {/if}
         </button>
         {#if mode === 'tooslow'}
