@@ -6,7 +6,7 @@
    * compact: controller/phone density (smaller cells, no tilt)
    * intro:   run the one-time build-in cascade (display, M2)
    */
-  let { board = [], onCell = null, compact = false, intro = false } = $props();
+  let { board = [], onCell = null, compact = false, intro = false, fill = false } = $props();
 
   const rows = $derived(board[0] ? board[0].clues.length : 0);
   // Column-by-column cascade delay for the M2 build-in.
@@ -17,6 +17,7 @@
   class="board"
   class:compact
   class:intro
+  class:fill
   style:--cats={board.length}
   role="grid"
   aria-label="Game board"
@@ -65,12 +66,19 @@
 <style>
   .board {
     display: grid;
-    grid-template-columns: repeat(var(--cats, 5), 1fr);
+    /* minmax(0,1fr): columns may shrink below content min-width — a long
+       category name must never widen the grid past its container. */
+    grid-template-columns: repeat(var(--cats, 5), minmax(0, 1fr));
     gap: 8px;
     /* grooves: page darkness showing through */
   }
   .board.compact {
     gap: 4px;
+  }
+  /* fill: stretch rows into the container's full height (display stage). */
+  .board.fill {
+    height: 100%;
+    grid-auto-rows: minmax(0, 1fr);
   }
 
   .cell {
@@ -117,6 +125,8 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    overflow-wrap: anywhere;
+    max-width: 100%;
   }
 
   .live {

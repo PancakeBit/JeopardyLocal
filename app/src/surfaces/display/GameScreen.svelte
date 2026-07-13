@@ -206,7 +206,7 @@
       style:transform="scale({boardScale})"
       style:width={boardScale < 1 ? `${(1 / boardScale) * 100}%` : '100%'}
     >
-      <Board board={s.board} {intro} />
+      <Board board={s.board} {intro} fill />
     </div>
   </div>
 </div>
@@ -325,6 +325,7 @@
   }
   .autoscale {
     transform-origin: top center;
+    height: 100%; /* board rows stretch into the stage (fill mode) */
   }
 
   /* ----- Overlay ----- */
@@ -373,8 +374,13 @@
     justify-content: center;
     transition: transform var(--t-scene) var(--ease-out);
   }
+  /* Answering: clue stops flexing (no badge collision) and shrinks in place;
+     the answer zone takes the freed space. */
   .clue-zone.shrunk {
-    transform: translateY(-8vh) scale(0.6);
+    flex: none;
+    padding-top: 12px;
+    transform: scale(0.62);
+    transform-origin: top center;
   }
   .clue-text {
     margin: 0;
@@ -439,10 +445,12 @@
 
   /* ----- Answering (M5) ----- */
   .answer-zone {
-    flex: none;
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: clamp(8px, 2vh, 20px);
     padding-bottom: clamp(8px, 3vh, 32px);
   }
