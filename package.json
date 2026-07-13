@@ -5,13 +5,24 @@
   "description": "Locally hosted Jeopardy game for LAN play",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/smoke.js"
+    "test": "node test/smoke.js",
+    "build": "vite build",
+    "dev": "vite",
+    "test:unit": "vitest run"
   },
   "dependencies": {
+    "canvas-confetti": "^1.9.4",
     "express": "^4.19.2",
+    "qrcode": "^1.5.4",
     "socket.io": "^4.7.5"
   },
   "devDependencies": {
-    "socket.io-client": "^4.7.5"
+    "@sveltejs/vite-plugin-svelte": "^7.2.0",
+    "@tailwindcss/vite": "^4.3.2",
+    "socket.io-client": "^4.7.5",
+    "svelte": "^5.56.4",
+    "tailwindcss": "^4.3.2",
+    "vite": "^8.1.4",
+    "vitest": "^4.1.10"
   }
 }

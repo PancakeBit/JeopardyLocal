@@ -1,0 +1,270 @@
+/* JeopardyLocal design tokens + base layer. Source of truth: DESIGN.md §3–5. */
+
+@import 'tailwindcss';
+
+/* --- Self-hosted fonts (offline: zero CDN at runtime) --- */
+
+@font-face {
+  font-family: 'Alfa Slab One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/alfa-slab-one-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/fonts/rubik-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rubik';
+  font-style: italic;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/fonts/rubik-latin-italic.woff2') format('woff2');
+}
+
+@theme {
+  /* Fonts */
+  --font-display: 'Alfa Slab One', 'Rubik', sans-serif;
+  --font-sans: 'Rubik', system-ui, sans-serif;
+
+  /* Stage (backgrounds) */
+  --color-stage-950: oklch(0.16 0.05 278);
+  --color-stage-900: oklch(0.21 0.07 276);
+  --color-stage-800: oklch(0.27 0.09 274);
+  --color-stage-700: oklch(0.33 0.11 272);
+
+  /* Board blue */
+  --color-board-500: oklch(0.44 0.27 267);
+  --color-board-600: oklch(0.38 0.24 268);
+  --color-board-700: oklch(0.3 0.15 270);
+
+  /* Gold */
+  --color-gold-300: oklch(0.9 0.14 95);
+  --color-gold-400: oklch(0.85 0.17 92);
+  --color-gold-600: oklch(0.68 0.14 85);
+
+  /* Pop (buzzer — never the wrong-answer red) */
+  --color-pop-400: oklch(0.68 0.24 29);
+  --color-pop-500: oklch(0.62 0.25 27);
+  --color-pop-600: oklch(0.53 0.23 27);
+
+  /* Ink */
+  --color-ink-100: oklch(0.97 0.012 275);
+  --color-ink-300: oklch(0.76 0.045 275);
+  --color-ink-900: oklch(0.2 0.05 275);
+
+  /* Semantic */
+  --color-correct: oklch(0.72 0.2 150);
+  --color-correct-deep: oklch(0.45 0.13 152);
+  --color-wrong: oklch(0.55 0.22 25);
+  --color-wrong-deep: oklch(0.38 0.15 25);
+  --color-urgent: oklch(0.75 0.19 55);
+  --color-locked: oklch(0.45 0.035 275);
+
+  /* Plywood shadows */
+  --shadow-flat: 0.25rem 0.25rem 0 oklch(0.16 0.05 278);
+  --shadow-set: 0.5rem 0.5rem 0 oklch(0.16 0.05 278);
+  --shadow-hero: 0.75rem 0.75rem 0 oklch(0.1 0.04 278);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.28, 0.64, 1);
+}
+
+:root {
+  /* Non-utility tokens */
+  --focus-ring: var(--color-gold-300);
+  --border-chunk: 3px solid var(--color-stage-950);
+  --tilt-1: -1.2deg;
+  --tilt-2: 1.8deg;
+  --tilt-3: -2.5deg;
+  --t-micro: 140ms;
+  --t-quick: 240ms;
+  --t-scene: 420ms;
+  --t-fanfare: 800ms;
+  --z-board: 1;
+  --z-overlay: 5;
+  --z-banner: 6;
+  --z-modal: 10;
+  --z-confetti: 20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-micro: 0ms;
+    --t-quick: 0ms;
+    --t-scene: 150ms; /* screen swaps become simple fades, not teleports */
+    --t-fanfare: 0ms;
+  }
+}
+
+@layer base {
+  [hidden] {
+    display: none !important;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-stage-950);
+    color: var(--color-ink-100);
+    font-family: var(--font-sans);
+    line-height: 1.55; /* dark bg: +0.05 breathing room */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+@layer components {
+  /* --- Plywood slab: the raised set-piece container --- */
+  .slab {
+    background: var(--color-stage-800);
+    border: var(--border-chunk);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-set);
+  }
+
+  /* --- Universal press physics: push into the set --- */
+  .pressable {
+    transition:
+      transform var(--t-micro) var(--ease-out),
+      box-shadow var(--t-micro) var(--ease-out),
+      background-color var(--t-micro) var(--ease-out);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .pressable:active:not(:disabled) {
+    transform: translate(0.25rem, 0.25rem);
+    box-shadow: 0 0 0 var(--color-stage-950);
+  }
+
+  /* --- Buttons --- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: var(--border-chunk);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-flat);
+    background: transparent;
+    border-color: var(--color-stage-700);
+    color: var(--color-ink-100);
+    font-weight: 800;
+    font-size: 1.125rem;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      transform var(--t-micro) var(--ease-out),
+      box-shadow var(--t-micro) var(--ease-out),
+      background-color var(--t-micro) var(--ease-out),
+      filter var(--t-micro) var(--ease-out);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .btn:active:not(:disabled) {
+    transform: translate(0.25rem, 0.25rem);
+    box-shadow: 0 0 0 var(--color-stage-950);
+  }
+  .btn:disabled {
+    background: var(--color-locked);
+    border-color: var(--color-locked);
+    color: var(--color-ink-300);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-gold-400);
+    border-color: var(--color-stage-950);
+    color: var(--color-ink-900);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-gold-300);
+  }
+  .btn-correct {
+    background: var(--color-correct);
+    border-color: var(--color-stage-950);
+    color: white;
+  }
+  .btn-wrong {
+    background: var(--color-wrong);
+    border-color: var(--color-stage-950);
+    color: white;
+  }
+  .btn-format {
+    background: var(--color-stage-800);
+    border-color: var(--color-gold-400);
+    color: var(--color-gold-400);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-stage-800);
+  }
+
+  /* --- Inputs --- */
+  .field {
+    padding: 12px 16px;
+    border: var(--border-chunk);
+    border-color: var(--color-stage-700);
+    border-radius: var(--radius-sm);
+    background: var(--color-stage-900);
+    color: var(--color-ink-100);
+    font-size: 1rem; /* ≥16px: iOS zoom guard */
+  }
+  .field::placeholder {
+    color: var(--color-ink-300);
+  }
+  .field:focus-visible {
+    border-color: var(--color-gold-400);
+    outline-offset: 0;
+  }
+
+  /* --- Embossed money text --- */
+  .money {
+    font-family: var(--font-display);
+    color: var(--color-gold-400);
+    text-shadow: 2px 2px 0 var(--color-gold-600);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- Tilt system: whimsy in the frame --- */
+  .tilt-1 {
+    rotate: var(--tilt-1);
+  }
+  .tilt-2 {
+    rotate: var(--tilt-2);
+  }
+  .tilt-3 {
+    rotate: var(--tilt-3);
+  }
+  .untilt {
+    rotate: 0deg;
+    transition: rotate var(--t-quick) var(--ease-out);
+  }
+}
