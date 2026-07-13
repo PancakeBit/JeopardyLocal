@@ -176,27 +176,12 @@
         case 'score':
           if (ev.delta > 0 && stamp && stamp.kind === 'correct') startFly(ev.teamId);
           break;
+        case 'format':
+          showStamp('SAY IT AS A QUESTION!', 'format');
+          break;
       }
     });
     return off;
-  });
-
-  // Bad-format free pass leaves no diffState trace (no lockout, no score):
-  // detect answering -> buzzing with nothing else changed (server/game.js judge).
-  let prevActive = null;
-  $effect(() => {
-    const a = active;
-    if (
-      prevActive &&
-      a &&
-      prevActive.phase === 'answering' &&
-      a.phase === 'buzzing' &&
-      !a.revealed &&
-      a.lockedOutTeamIds.length === prevActive.lockedOutTeamIds.length
-    ) {
-      showStamp('SAY IT AS A QUESTION!', 'format');
-    }
-    prevActive = a ? { phase: a.phase, lockedOutTeamIds: [...a.lockedOutTeamIds] } : null;
   });
 
   // Screen-reader countdown: announce once at 2 seconds (§13 — not every tick).
@@ -533,7 +518,7 @@
   .flash {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: var(--z-overlay);
     pointer-events: none;
   }
   /* M5: solid gold for ~80ms, then out */
@@ -560,7 +545,7 @@
   .vignette {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: var(--z-overlay);
     pointer-events: none;
     box-shadow:
       inset 0 0 0 6px var(--color-wrong),
@@ -578,7 +563,7 @@
   .stamp-layer {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: var(--z-overlay);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -590,7 +575,7 @@
     position: fixed;
     left: 0;
     top: 0;
-    z-index: var(--z-confetti);
+    z-index: var(--z-overlay);
     pointer-events: none;
     animation: fly-x 500ms linear forwards;
   }

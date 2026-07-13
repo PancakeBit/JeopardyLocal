@@ -105,6 +105,15 @@
         vibrate(200);
         announce = "Time's up!";
       }
+      // Format free pass (shared diffState event): gold stamp, my team only.
+      if (ev.type === 'format') {
+        const passer = next.contestants[ev.socketId];
+        if (passer && tid && String(passer.teamId) === tid) {
+          verdictFlash = { kind: 'format' };
+          announce = 'As a question! Free pass — buzz in again and rephrase.';
+          setTimeout(() => (verdictFlash = null), 1200);
+        }
+      }
       if (ev.type === 'win' && tid && winningTeamIds(next.teams).includes(tid)) {
         winnerBurst();
       }
@@ -112,8 +121,8 @@
     });
   }
 
-  // Snapshot-to-snapshot transitions diffState doesn't cover: team drafted,
-  // format free pass (no score/lockout change), and fast-path result expiry.
+  // Snapshot-to-snapshot transitions diffState doesn't cover: team drafted
+  // and fast-path result expiry.
   let prevSnap = null;
   $effect(() => {
     const cur = s;
@@ -141,23 +150,6 @@
       const pa = prev.active;
       const ca = cur.active;
       const sameClue = !!(pa && ca && pa.catIdx === ca.catIdx && pa.clueIdx === ca.clueIdx);
-
-      // Format free pass: answering -> buzzing on the same clue with no new
-      // lockout and no reveal. Gold "AS A QUESTION!" stamp, no money (§7.3).
-      if (
-        sameClue &&
-        pa.phase === 'answering' &&
-        ca.phase === 'buzzing' &&
-        !ca.revealed &&
-        ca.lockedOutTeamIds.length === pa.lockedOutTeamIds.length
-      ) {
-        const buzzer = prev.contestants[pa.buzzedSocketId];
-        if (buzzer && meNow && meNow.teamId !== null && buzzer.teamId === meNow.teamId) {
-          verdictFlash = { kind: 'format' };
-          announce = 'As a question! Free pass — buzz in again and rephrase.';
-          setTimeout(() => (verdictFlash = null), 1200);
-        }
-      }
 
       // Fast-path buzz results expire when the clue moves on.
       if (
@@ -196,7 +188,7 @@
     {:else if s.state === 'playing'}
       <main class="playing">
         <div class="scorewrap">
-          <ScoreStrip teams={s.teams} {myTeamId} />
+          <ScoreStrip teams={s.teams} {myTeamId} pinMine />
         </div>
         <div class="map">
           <Board board={s.board} compact={true} />
