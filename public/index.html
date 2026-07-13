@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JeopardyLocal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="landing">
+    <h1 class="logo">JEOPARDY<span>local</span></h1>
+    <div class="landing-panels">
+      <div class="panel">
+        <h2>Host a game</h2>
+        <p>Build a board, run the show.</p>
+        <a class="btn btn-primary" href="host.html">Host</a>
+      </div>
+      <div class="panel">
+        <h2>Join a game</h2>
+        <form id="join-form">
+          <input id="join-code" placeholder="Room code" maxlength="4" autocomplete="off"
+                 pattern="[A-Za-z]{4}" required>
+          <input id="join-name" placeholder="Your name" maxlength="20" autocomplete="off" required>
+          <button class="btn btn-primary" type="submit">Join</button>
+        </form>
+        <p id="join-error" class="error" hidden></p>
+      </div>
+    </div>
+  </main>
+  <script>
+    // Stash join info and hand off to the contestant page.
+    document.getElementById('join-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sessionStorage.setItem('joinCode', document.getElementById('join-code').value.trim().toUpperCase());
+      sessionStorage.setItem('joinName', document.getElementById('join-name').value.trim());
+      location.href = 'play.html';
+    });
+    // Share link prefills the room code; player only types a name.
+    const shared = new URLSearchParams(location.search).get('code');
+    if (shared) {
+      document.getElementById('join-code').value = shared.toUpperCase();
+      document.getElementById('join-name').focus();
+    }
+    // Surface a join error bounced back from play.html.
+    const err = sessionStorage.getItem('joinError');
+    if (err) {
+      sessionStorage.removeItem('joinError');
+      const p = document.getElementById('join-error');
+      p.textContent = err;
+      p.hidden = false;
+    }
+  </script>
+</body>
+</html>

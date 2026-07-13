@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JeopardyLocal — Play</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo-small">JEOPARDY<span>local</span></span>
+    <span class="room-code" id="player-identity"></span>
+  </header>
+
+  <section data-screen="lobby" hidden>
+    <h2>You're in!</h2>
+    <p id="lobby-status" class="hint">Waiting for the host to start…</p>
+  </section>
+
+  <section data-screen="playing" hidden>
+    <div id="play-scores" class="score-bar"></div>
+    <div id="play-board" class="board"></div>
+  </section>
+
+  <!-- Full-screen clue + buzzer overlay -->
+  <div id="clue-overlay" class="clue-overlay" hidden>
+    <p id="play-clue-text" class="clue-text"></p>
+    <p id="play-answer" class="answer-reveal" hidden></p>
+    <p id="play-buzz-status" class="buzz-status"></p>
+    <p id="play-timer" class="timer"></p>
+    <button id="buzz-btn" class="buzz-btn" disabled>BUZZ</button>
+  </div>
+
+  <section data-screen="finished" hidden>
+    <h2 id="play-winner" class="winner"></h2>
+    <div id="play-final-scores" class="score-bar"></div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/play.js"></script>
+</body>
+</html>

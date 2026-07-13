@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JeopardyLocal — Controller</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo-small">JEOPARDY<span>local</span></span>
+    <span class="room-code">Controller · <strong id="ctl-code">····</strong></span>
+  </header>
+
+  <section data-screen="waiting" hidden>
+    <h2>Connected</h2>
+    <p id="waiting-status" class="hint">Waiting for the game to start on the main screen…</p>
+  </section>
+
+  <section data-screen="intro" hidden>
+    <h2>Opening spiel</h2>
+    <p class="hint">Read the intro on the main screen to the crowd (question format, buzzing, the timer,
+      the one free format pass). Then open the board.</p>
+    <button class="btn btn-primary" id="ctl-begin">To the board!</button>
+  </section>
+
+  <section data-screen="playing" hidden>
+    <div id="ctl-scores" class="score-bar"></div>
+    <div id="ctl-board" class="board"></div>
+    <div id="ctl-clue" class="panel" hidden>
+      <p id="ctl-clue-text"></p>
+      <p class="answer-line">Answer: <strong id="ctl-answer"></strong></p>
+      <p id="ctl-status" class="buzz-status"></p>
+      <p class="buzz-status"><span id="ctl-timer" class="timer"></span></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="ctl-reveal">Reveal answer</button>
+        <button class="btn btn-good" id="ctl-correct" hidden>Correct</button>
+        <button class="btn btn-bad" id="ctl-wrong" hidden>Wrong</button>
+        <button class="btn" id="ctl-format" hidden>Bad format</button>
+        <button class="btn" id="ctl-dismiss">Back to board</button>
+      </div>
+    </div>
+    <div class="editor-controls">
+      <button class="btn btn-bad" id="ctl-end">End game</button>
+    </div>
+  </section>
+
+  <section data-screen="finished" hidden>
+    <h2 id="ctl-winner" class="winner"></h2>
+    <div id="ctl-final-scores" class="score-bar"></div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/control.js"></script>
+</body>
+</html>

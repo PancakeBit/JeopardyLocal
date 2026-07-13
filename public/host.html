@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JeopardyLocal — Host</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo-small">JEOPARDY<span>local</span></span>
+    <span class="room-code">Room: <strong id="room-code">····</strong></span>
+  </header>
+
+  <!-- Board editor -->
+  <section data-screen="editing" hidden>
+    <h2>Build your board</h2>
+    <div class="editor-controls">
+      <button class="btn" id="add-cat">+ Category</button>
+      <button class="btn" id="remove-cat">− Category</button>
+      <button class="btn" id="add-row">+ Row</button>
+      <button class="btn" id="remove-row">− Row</button>
+      <label class="hint">Answer timer (s)
+        <input id="answer-seconds" type="number" value="5" min="1" max="120" class="num-input">
+      </label>
+      <button class="btn btn-primary" id="start-lobby" disabled>Start lobby</button>
+      <span id="editor-hint" class="hint"></span>
+    </div>
+    <div id="editor-grid" class="board"></div>
+  </section>
+
+  <!-- Clue edit modal -->
+  <div id="clue-modal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <h3 id="modal-title">Edit clue</h3>
+      <label>Value <input id="modal-value" type="number" min="1" step="100"></label>
+      <label>Clue <textarea id="modal-clue" rows="3" placeholder="The clue read to contestants"></textarea></label>
+      <label>Answer <input id="modal-answer" placeholder="Correct response (host only)"></label>
+      <div class="modal-actions">
+        <button class="btn" id="modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="modal-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lobby -->
+  <section data-screen="lobby" hidden>
+    <h2>Lobby — assign teams</h2>
+    <p class="share-row">Join link:
+      <a id="share-link" class="share-link" target="_blank" rel="noopener"></a>
+      <button class="btn btn-small" id="copy-link">Copy</button>
+      <span class="hint">room code <strong id="lobby-code"></strong></span>
+    </p>
+    <p class="share-row">Host controller (open on your phone/laptop — this screen faces the crowd):
+      <a id="control-link" class="share-link" target="_blank" rel="noopener"></a>
+      <button class="btn btn-small" id="copy-control">Copy</button>
+    </p>
+    <p class="hint">Click a contestant, then a team.</p>
+    <div class="lobby-layout">
+      <div class="panel">
+        <h3>Unassigned</h3>
+        <div id="unassigned-list" class="chip-list"></div>
+      </div>
+      <div id="team-columns" class="team-columns"></div>
+    </div>
+    <div class="editor-controls">
+      <button class="btn" id="add-team">+ Team</button>
+      <button class="btn btn-primary" id="start-game" disabled>Start game</button>
+      <span id="lobby-hint" class="hint"></span>
+    </div>
+  </section>
+
+  <!-- Opening spiel (host reads this to the crowd) -->
+  <section data-screen="intro" hidden>
+    <div class="spiel">
+      <h2>Welcome to Jeopardy!</h2>
+      <ul>
+        <li>The board is full of categories. Every clue has a dollar value — bigger money, tougher clue.</li>
+        <li>Here's the twist: clues are phrased as <em>answers</em>. Your response must be in the form of a <em>question</em> — “What is…?”, “Who is…?”</li>
+        <li>Your device is your buzzer. First team to buzz in gets to answer.</li>
+        <li>Once you buzz, you have <strong id="spiel-seconds">5</strong> seconds to answer.</li>
+        <li>Correct answers win the clue's value. Wrong answers — or running out of time — lose it, and the other teams get their shot.</li>
+        <li>Forget the question format and it counts as wrong. Each team gets <strong>one</strong> free pass.</li>
+      </ul>
+      <p class="hint">Your host will open the board when everyone's ready.</p>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section data-screen="playing" hidden>
+    <div id="host-scores" class="score-bar"></div>
+    <div id="host-board" class="board"></div>
+  </section>
+
+  <!-- Full-screen clue presentation: pure display, controls live on control.html -->
+  <div id="host-clue-overlay" class="clue-overlay" hidden>
+    <p id="clue-text" class="clue-text present"></p>
+    <p id="clue-answer" class="answer-reveal" hidden></p>
+    <p id="host-timer" class="timer"></p>
+    <p id="buzz-status" class="buzz-status present-status"></p>
+  </div>
+
+  <!-- Finished -->
+  <section data-screen="finished" hidden>
+    <h2 id="winner-banner" class="winner"></h2>
+    <div id="final-scores" class="score-bar"></div>
+    <a class="btn btn-primary" href="host.html" id="new-game">New game</a>
+  </section>
+
+  <!-- Softlock rescue: shown whenever the game is running with no controller attached -->
+  <div id="ctl-hint" class="ctl-hint" hidden>
+    No controller connected — open
+    <a id="ctl-hint-link" class="share-link" target="_blank" rel="noopener"></a>
+    <button class="btn btn-small" id="ctl-hint-copy">Copy</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/host.js"></script>
+</body>
+</html>
