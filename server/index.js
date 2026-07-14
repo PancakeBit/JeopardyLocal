@@ -20,7 +20,10 @@ app.use(express.static(path.join(__dirname, '..', uiDir)));
 // --- State sync ---
 
 // Contestant-facing join URL. Prefer a home-LAN address over docker bridges.
+// JL_HOST overrides with a friendly name (e.g. jeopardy.local via
+// scripts/lan-name.sh) — the QR and lobby URL then show that instead.
 function shareUrl(code) {
+  if (process.env.JL_HOST) return `http://${process.env.JL_HOST}:${PORT}/?code=${code}`;
   const addrs = lanAddresses();
   const addr =
     addrs.find((a) => a.startsWith('192.168.') || a.startsWith('10.')) ||
