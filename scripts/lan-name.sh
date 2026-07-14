@@ -15,6 +15,6 @@ if [ -z "$IP" ]; then
   exit 1
 fi
 
-echo "Publishing http://${NAME}.local:${PORT:-3210}  ->  ${IP}"
+echo "Publishing http://${NAME}.local${PORT:+:$PORT}  ->  ${IP}"
 echo "(leave this running; Ctrl-C to stop)"
 exec avahi-publish -a -R "${NAME}.local" "$IP"

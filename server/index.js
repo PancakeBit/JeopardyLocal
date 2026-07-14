@@ -23,13 +23,14 @@ app.use(express.static(path.join(__dirname, '..', uiDir)));
 // JL_HOST overrides with a friendly name (e.g. jeopardy.local via
 // scripts/lan-name.sh) — the QR and lobby URL then show that instead.
 function shareUrl(code) {
-  if (process.env.JL_HOST) return `http://${process.env.JL_HOST}:${PORT}/?code=${code}`;
+  const portPart = String(PORT) === '80' ? '' : `:${PORT}`; // 80 is implicit
+  if (process.env.JL_HOST) return `http://${process.env.JL_HOST}${portPart}/?code=${code}`;
   const addrs = lanAddresses();
   const addr =
     addrs.find((a) => a.startsWith('192.168.') || a.startsWith('10.')) ||
     addrs[0] ||
     'localhost';
-  return `http://${addr}:${PORT}/?code=${code}`;
+  return `http://${addr}${portPart}/?code=${code}`;
 }
 
 // Host gets full state (answers included); each contestant gets the
